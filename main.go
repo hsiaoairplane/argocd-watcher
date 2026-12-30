@@ -69,7 +69,14 @@ func main() {
 	go func() {
 		http.Handle("/metrics", promhttp.Handler())
 		log.Infof("Starting metrics server on :%s", *metricsPort)
-		if err := http.ListenAndServe(":"+*metricsPort, nil); err != nil {
+		srv := &http.Server{
+			Addr:              ":" + *metricsPort,
+			ReadHeaderTimeout: 5 * time.Second,
+			ReadTimeout:       10 * time.Second,
+			WriteTimeout:      30 * time.Second,
+			IdleTimeout:       60 * time.Second,
+		}
+		if err := srv.ListenAndServe(); err != nil {
 			log.Fatalf("Metrics server error: %v", err)
 		}
 	}()
